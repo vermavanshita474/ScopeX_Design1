@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Slide + Exact Remote Replica (Aligned Controller)</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --page-w:1024px;
+    --bg:#f3f3f4;
+    --frame-bg:#ffffff;
+    --outer-pad:22px;
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    font-family: "Roboto", Arial, sans-serif;
+    background:var(--bg);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  /* page wrapper */
+  .page{
+    width:var(--page-w);
+    margin:28px auto;
+    background:var(--frame-bg);
+    padding:18px;
+    box-sizing:border-box;
+  }
+
+  .viewer{
+    padding:var(--outer-pad);
+    box-sizing:border-box;
+    position:relative;
+    background:#fff;
+  }
+
+  /* black inner border frame */
+  .slide-frame{
+    background:#000;
+    padding:6px;
+  }
+
+  .slide-inner{
+    background:#fff;
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* slide image - change src to your slide image path */
+  .slide-inner img{
+    display:block;
+    width:100%;
+    height:680px;
+    object-fit:cover;
+    user-select:none;
+    -webkit-user-drag:none;
+  }
+
+  /* top circular icons (home & camera) */
+  .icon{
+    position:absolute;
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    background: rgba(255,255,255,0.96);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.08);
+    border:2px solid rgba(0,0,0,0.06);
+    z-index:30;
+  }
+  .icon svg{ width:22px; height:22px; fill:#3b3b3b; }
+  .icon.home{ top:16px; left:26px; }
+  .icon.camera{ top:16px; right:26px; }
+
+  /* bottom large buttons */
+  .bottom-controls{
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:22px;
+    display:flex;
+    gap:20px;
+    z-index:30;
+  }
+  .btn{
+    min-width:180px;
+    padding:14px 22px;
+    border-radius:2px;
+    font-weight:700;
+    letter-spacing:0.6px;
+    border:none;
+    cursor:pointer;
+    box-shadow:0 2px 0 rgba(0,0,0,0.12);
+    font-size:16px;
+  }
+  .btn.green{ background:#009874; color:#fff; }
+  .btn.gray{ background:#dcdcdc; color:#111; }
+
+  /* -------- Controller (final, aligned & sketch-accurate) -------- */
+  .controller{
+    position:absolute;
+    /* aligned to rightmost bottom with same visual offset as your image */
+    right:20px;   /* tuned to match your image placement */
+    bottom:20px;  /* tuned to match your image placement */
+    width:140px;
+    height:200px;
+    border-radius:22px;
+    background: linear-gradient(180deg,#f6f6f7 0%, #eeeef0 62%);
+    border:1px solid rgba(0,0,0,0.06);
+    box-shadow: 0 10px 18px rgba(0,0,0,0.10);
+    z-index:80;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:8px;
+    box-sizing:border-box;
+  }
+
+  /* main stack: top bar, center pad (3x3), bottom bar */
+  .pad-grid{
+    width:100%;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    gap:0.5px;
+    align-items:center;
+    justify-content:space-between;
+    box-sizing:border-box;
+    padding:2px 6px;
+  }
+
+  /* top and bottom full-width bar buttons */
+  .bar-btn{
+    width: calc(100% - 8px);   /* inset a little from controller edges */
+    height:20px;
+    border-radius:10px;
+    background: linear-gradient(180deg,#e9e9e9 0%, #d7d7d7 60%, #cfcfcf 100%);
+    box-shadow:
+      inset 0 6px 10px rgba(255,255,255,0.66),
+      inset 0 -6px 10px rgba(0,0,0,0.12),
+      0 2px 3px rgba(0,0,0,0.06);
+    border:1px solid rgba(0,0,0,0.08);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    pointer-events:none;
+  }
+
+  /* mid-area grid that holds 3x3 layout (corners empty) */
+  .mid-grid{
+    width:100%;
+    flex: 1 1 auto;
+    display:grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    gap:0.5px;
+    align-items:center;
+    justify-items:center;
+    box-sizing:border-box;
+  }
+
+  /* square side buttons (up/left/right/down) */
+  .side-square{
+    width:32px;
+    height:32px;
+    border-radius:10px;
+    background: linear-gradient(180deg,#e9e9e9 0%, #d7d7d7 60%, #cfcfcf 100%);
+    box-shadow:
+      inset 0 6px 10px rgba(255,255,255,0.66),
+      inset 0 -6px 10px rgba(0,0,0,0.12),
+      0 2px 3px rgba(0,0,0,0.06);
+    border:1px solid rgba(0,0,0,0.08);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    pointer-events:none;
+  }
+
+  /* center A button (keeps previous look) */
+  .pad-center{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background: radial-gradient(circle at 34% 28%, #ffffff 0%, #f3f3f3 55%, #ededed 100%);
+    box-shadow:
+      inset 0 2px 3px rgba(255,255,255,0.95),
+      0 6px 12px rgba(0,0,0,0.12);
+    border:2px solid rgba(0,0,0,0.06);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:800;
+    font-size:18px;
+    color:#0b57a8;
+    pointer-events:none;
+  }
+
+  /* arrow triangle styles for square buttons */
+  .tri-up, .tri-down, .tri-left, .tri-right {
+    width:0;
+    height:0;
+    display:block;
+  }
+  .tri-up {
+    border-left:12px solid transparent;
+    border-right:12px solid transparent;
+    border-bottom:14px solid #707070;
+  }
+  .tri-down {
+    border-left:12px solid transparent;
+    border-right:12px solid transparent;
+    border-top:14px solid #707070;
+  }
+  .tri-left {
+    border-top:12px solid transparent;
+    border-bottom:12px solid transparent;
+    border-right:14px solid #707070;
+  }
+  .tri-right {
+    border-top:12px solid transparent;
+    border-bottom:12px solid transparent;
+    border-left:14px solid #707070;
+  }
+
+  /* smaller triangles for the full-width bars */
+  .tri-up-small, .tri-down-small {
+    width:0; height:0; display:block;
+  }
+  .tri-up-small{
+    border-left:10px solid transparent;
+    border-right:10px solid transparent;
+    border-bottom:12px solid #707070;
+  }
+  .tri-down-small{
+    border-left:10px solid transparent;
+    border-right:10px solid transparent;
+    border-top:12px solid #707070;
+  }
+
+  /* subtle inner groove for both types */
+  .side-square::after,
+  .bar-btn::after,
+  .pad-center::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    width:78%;
+    height:46%;
+    border-radius:6px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.03), rgba(255,255,255,0.14));
+    opacity:0.22;
+    pointer-events:none;
+  }
+
+  /* ensure slide-inner positioned relative for absolute children */
+  .slide-inner { position:relative; }
+
+  /* small responsive nudge */
+  @media (max-width:1100px){
+    .page{ transform:scale(0.95); transform-origin:top center; }
+    .controller { right:18px; bottom:26px; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="viewer">
+      <div class="slide-frame">
+        <div class="slide-inner">
+          <!-- Change src to your slide image path -->
+          <img src="Image.png" alt="slide">
+
+          <!-- top icons -->
+          <button class="icon home" title="Home">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          </button>
+          <button class="icon camera" title="Capture">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8-2h-2.2l-1.6-2H7.8L6.2 6H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2zM12 17a5 5 0 110-10 5 5 0 010 10z"/></svg>
+          </button>
+
+          <!-- bottom controls -->
+          <div class="bottom-controls" role="group" aria-label="slide actions">
+            <button class="btn green">SLIDE IN</button>
+            <button class="btn gray">SLIDE OUT</button>
+          </div>
+
+          <!-- RIGHT-BOTTOM CONTROLLER (final sketch-accurate & aligned) -->
+          <div class="controller" aria-hidden="false">
+            <div class="pad-grid">
+              <!-- top long rectangular bar with up arrow -->
+              <div class="bar-btn" aria-hidden="true">
+                <span class="tri-up-small" aria-hidden="true"></span>
+              </div>
+
+              <!-- middle 3x3 grid: corners empty, edges are square arrow buttons, center is A -->
+              <div class="mid-grid" aria-hidden="true">
+                <!-- top row -->
+                <div></div>
+                <div class="side-square" title="Up">
+                  <span class="tri-up"></span>
+                </div>
+                <div></div>
+
+                <!-- middle row -->
+                <div class="side-square" title="Left">
+                  <span class="tri-left"></span>
+                </div>
+
+                <div class="pad-center" aria-hidden="false">A</div>
+
+                <div class="side-square" title="Right">
+                  <span class="tri-right"></span>
+                </div>
+
+                <!-- bottom row -->
+                <div></div>
+                <div class="side-square" title="Down">
+                  <span class="tri-down"></span>
+                </div>
+                <div></div>
+              </div>
+
+              <!-- bottom long rectangular bar with down arrow -->
+              <div class="bar-btn" aria-hidden="true">
+                <span class="tri-down-small" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+
+        </div> <!-- slide-inner -->
+      </div> <!-- slide-frame -->
+    </div> <!-- viewer -->
+  </div> <!-- page -->
+</body>
+</html>
