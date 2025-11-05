@@ -50,7 +50,6 @@
     overflow:hidden;
   }
 
-  /* slide image - change src to your slide image path */
   .slide-inner img{
     display:block;
     width:100%;
@@ -60,7 +59,7 @@
     -webkit-user-drag:none;
   }
 
-  /* top circular icons (home & camera) */
+  /* top circular icons */
   .icon{
     position:absolute;
     width:44px;
@@ -102,12 +101,11 @@
   .btn.green{ background:#009874; color:#fff; }
   .btn.gray{ background:#dcdcdc; color:#111; }
 
-  /* -------- Controller (final, aligned & sketch-accurate) -------- */
+  /* -------- Controller -------- */
   .controller{
     position:absolute;
-    /* aligned to rightmost bottom with same visual offset as your image */
-    right:20px;   /* tuned to match your image placement */
-    bottom:20px;  /* tuned to match your image placement */
+    right:20px;  
+    bottom:20px;  
     width:140px;
     height:200px;
     border-radius:22px;
@@ -137,7 +135,7 @@
 
   /* top and bottom full-width bar buttons */
   .bar-btn{
-    width: calc(100% - 8px);   /* inset a little from controller edges */
+    width: calc(100% - 8px);  
     height:20px;
     border-radius:10px;
     background: linear-gradient(180deg,#e9e9e9 0%, #d7d7d7 60%, #cfcfcf 100%);
@@ -153,7 +151,7 @@
     pointer-events:none;
   }
 
-  /* mid-area grid that holds 3x3 layout (corners empty) */
+  /* mid-area grid that holds 3x3 layout */
   .mid-grid{
     width:100%;
     flex: 1 1 auto;
@@ -184,7 +182,7 @@
     pointer-events:none;
   }
 
-  /* center A button (keeps previous look) */
+  /* center A button */
   .pad-center{
     width:40px;
     height:40px;
@@ -277,7 +275,6 @@
     <div class="viewer">
       <div class="slide-frame">
         <div class="slide-inner">
-          <!-- Change src to your slide image path -->
           <img src="Image.png" alt="slide">
 
           <!-- top icons -->
@@ -294,7 +291,7 @@
             <button class="btn gray">SLIDE OUT</button>
           </div>
 
-          <!-- RIGHT-BOTTOM CONTROLLER (final sketch-accurate & aligned) -->
+          <!-- RIGHT-BOTTOM CONTROLLER -->
           <div class="controller" aria-hidden="false">
             <div class="pad-grid">
               <!-- top long rectangular bar with up arrow -->
@@ -343,3 +340,4 @@
   </div> <!-- page -->
 </body>
 </html>
+
